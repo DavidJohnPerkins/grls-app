@@ -65,3 +65,17 @@ select {
 .photo__small img {
     height: 360px ;
 }
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    width: 100%;
+}
+
+.photo-grid img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+}

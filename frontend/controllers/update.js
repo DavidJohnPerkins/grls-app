@@ -2,47 +2,30 @@ const dbfunc = require('../util/db_function');
 const { server, db } = require("../config");
 
 exports.getAddModel = async (req, res, next) => {
-    try {
-        const attrCodes = [
-            "ASHP","ASIZ","ATTR","BILD","BRDR","BRSH","BSIZ","CMPX",
-            "ETHN","EYES","HAIR","MONS","NATN","NPCL","NPPF","NPSH",
-            "NPSZ","PUAT","YTHF"
-        ];
+	try {
+		const attrRequest = dbfunc.getData(`http://${db.url}:${server.port}/api/grls/add/attr?attr_abbrev=ALL`);
+		const flagRequest = dbfunc.getData(`http://${db.url}:${server.port}/api/grls/add/flags?type=MOD`);
+		const [attrResults, flagResults] = await Promise.all([attrRequest, flagRequest]);
 
-        // Build all attribute requests
-        const attrRequests = attrCodes.map(code =>
-            dbfunc.getData(`http://${db.url}:${server.port}/api/grls/add/attr?attr_abbrev=${code}`)
-        );
+		// Build render object dynamically
+		const renderData = {};
 
-        // Add flags request at the end
-        attrRequests.push(
-            dbfunc.getData(`http://${db.url}:${server.port}/api/grls/add/flags?type=MOD`)
-        );
+		for (const [abbrev, attributes] of Object.entries(attrResults)) {
+			renderData[`${abbrev.toLowerCase()}_list`] = attributes;
+		}
 
-        // Execute all requests
-        const results = await Promise.all(attrRequests);
+		renderData.flag_list = flagResults;
 
-        // Build render object dynamically
-        const renderData = {};
+		// Static page info
+		renderData.pageTitle = "Add Model";
+		renderData.path = "/add-model";
 
-        attrCodes.forEach((code, idx) => {
-            const key = `${code.toLowerCase()}_list`;
-            renderData[key] = results[idx];
-        });
+		res.render("main-page/model-add", renderData);
 
-        // Flags are last
-        renderData.flag_list = results[results.length - 1];
-
-        // Static page info
-        renderData.pageTitle = "Add Model";
-        renderData.path = "/add-model";
-
-        res.render("main-page/model-add", renderData);
-
-    } catch (err) {
-        console.log(err);
-        next(err);
-    }
+	} catch (err) {
+		console.log(err);
+		next(err);
+	}
 };
 
 exports.postAddModel = (req, res, next) => {

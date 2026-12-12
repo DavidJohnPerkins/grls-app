@@ -52,6 +52,19 @@ select {
     text-align: center;
 }
 
+.model__attributes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: #000;
+    border: 1px solid #000;
+}
+
+.model__attributes span {
+    padding: 0.35rem;
+    background: #fff;
+}
+
 .model__flags {
     text-align: center;
     font-size: 0.5rem;

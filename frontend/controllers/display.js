@@ -139,10 +139,12 @@ exports.getMovieList = (req, res, next) => {
 };
 
 exports.getContactSheet = (req, res, next) => {
+
+	const added = req.params.added ?? "no";
 	imgPath = "/app/images/thumbnail/";
 	
 	const photos = getPhotos(imgPath);
-	dbfunc.getData(`http://${db.url}:${server.port}/api/grls/contactsheet?images=${JSON.stringify(photos)}`)
+	dbfunc.getData(`http://${db.url}:${server.port}/api/grls/contactsheet?images=${JSON.stringify(photos)}&added=${added}`)
 		.then((rows) => {
 			res.render('main-page/model-contact-sheet', {
 				helper: helper,
